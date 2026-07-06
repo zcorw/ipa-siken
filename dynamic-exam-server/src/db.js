@@ -53,6 +53,14 @@ function numberOrNull(value) {
   return Number(value);
 }
 
+function tableExists(database, tableName) {
+  return Boolean(
+    one(database, "SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?", [
+      tableName,
+    ]),
+  );
+}
+
 function examTitle(row) {
   return `${row.fiscalYearDisplay} ${row.examMonthDisplay}`;
 }
@@ -109,6 +117,35 @@ function mapQuestionRow(row) {
     correctChoice: row.correctChoice || "",
     choices: CHOICES.slice(),
   };
+}
+
+function questionChoicesByNumber(database, experimentId) {
+  if (!tableExists(database, "screenshot_question_choices")) {
+    return new Map();
+  }
+
+  const rows = all(
+    database,
+    `
+      SELECT
+        question_number AS questionNumber,
+        choice_label AS choiceLabel
+      FROM screenshot_question_choices
+      WHERE experiment_id = ?
+      ORDER BY question_number, display_order, id
+    `,
+    [experimentId],
+  );
+  const choices = new Map();
+
+  rows.forEach((row) => {
+    const questionNumber = Number(row.questionNumber);
+    const existing = choices.get(questionNumber) || [];
+    existing.push(row.choiceLabel);
+    choices.set(questionNumber, existing);
+  });
+
+  return choices;
 }
 
 class ExamStore {
@@ -222,6 +259,7 @@ class ExamStore {
       [exam.experimentId],
     ).map(mapDocumentRow);
 
+    const choiceMap = questionChoicesByNumber(this.database, exam.experimentId);
     const questions = all(
       this.database,
       `
@@ -240,7 +278,12 @@ class ExamStore {
         ORDER BY q.question_number
       `,
       [exam.experimentId],
-    ).map(mapQuestionRow);
+    ).map((row) => {
+      const question = mapQuestionRow(row);
+      const choices = choiceMap.get(question.number);
+
+      return choices && choices.length ? { ...question, choices } : question;
+    });
 
     return {
       ...exam,

@@ -51,6 +51,7 @@ class QuestionScreenshotExperimentTests(unittest.TestCase):
         self.assertIn("screenshot_exam_metadata", tables)
         self.assertIn("screenshot_exam_documents", tables)
         self.assertIn("screenshot_question_answers", tables)
+        self.assertIn("screenshot_question_choices", tables)
 
     def test_select_exams_in_calendar_year_range(self):
         source_database = next(Path.cwd().rglob("question_screenshots.sqlite"))

@@ -138,6 +138,15 @@ def initialize_experiment_database(database_path: Path) -> None:
               correct_choice text not null,
               unique(experiment_id, question_number)
             );
+
+            create table if not exists screenshot_question_choices (
+              id integer primary key,
+              experiment_id integer not null references screenshot_experiments(id) on delete cascade,
+              question_number integer not null,
+              choice_label text not null,
+              display_order integer not null,
+              unique(experiment_id, question_number, choice_label)
+            );
             """
         )
 
@@ -173,6 +182,7 @@ def select_exams_in_year_range(
             left join screenshot_exam_metadata meta on meta.experiment_id = se.id
             left join question_screenshots qs on qs.experiment_id = se.id
             where cast(substr(se.exam_date, 1, 4) as integer) between ? and ?
+              and se.exam_key not like 'fe-public-%'
             group by se.id
             order by date(se.exam_date), se.id
             """,

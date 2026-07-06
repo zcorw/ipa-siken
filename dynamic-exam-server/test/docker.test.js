@@ -35,6 +35,7 @@ test("dockerignore excludes local-only artifacts but keeps exam data in context"
   assert.match(dockerignore, /^dynamic-exam-server\/node_modules$/m);
   assert.match(dockerignore, /^dynamic-exam-server\/\.server\.\*$/m);
   assert.match(dockerignore, /^dynamic-exam-server\/server\.\*\.log$/m);
+  assert.match(dockerignore, /^\/FE公開問題$/m);
   assert.match(dockerignore, /^IPA_修了試験_過去問題・解答$/m);
   assert.doesNotMatch(dockerignore, /^experiments$/m);
 });
