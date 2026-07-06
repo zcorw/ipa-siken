@@ -30,8 +30,8 @@
       </div>
       <div class="exam-title-band">
         <div>
-          <p class="eyebrow">基本情報技術者試験（FE）科目A試験免除制度</p>
-          <h1>修了試験 過去問題</h1>
+          <p class="eyebrow"><%= exam.examKey && exam.examKey.startsWith("fe-public-") ? "基本情報技術者試験 公開問題" : "基本情報技術者試験（FE）科目A試験免除制度" %></p>
+          <h1><%= exam.title %></h1>
         </div>
         <div class="exam-date"><%= exam.examDate || exam.examMonthDisplay %></div>
       </div>

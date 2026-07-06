@@ -35,6 +35,7 @@ experiment_tmp/
 
 # Raw source PDFs are local input material; keep curated PDF data in experiments.
 IPA_修了試験_過去問題・解答/
+/FE公開問題/
 *.pdf
 !experiments/pdf_archive/
 !experiments/pdf_archive/**/*.pdf

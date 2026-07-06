@@ -36,3 +36,35 @@ test("serves the latest exam page and screenshot assets", async (t) => {
   assert.equal(pdfResponse.status, 200);
   assert.equal(pdfResponse.headers.get("content-type"), "application/pdf");
 });
+
+test("serves FE public exam pages and assets", async (t) => {
+  const server = await createServer();
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  t.after(() => server.close());
+
+  const { port } = server.address();
+  const baseUrl = `http://127.0.0.1:${port}`;
+  const pageResponse = await fetch(`${baseUrl}/exam/fe-public-2026r08-kamoku-b`);
+  const html = await pageResponse.text();
+
+  assert.equal(pageResponse.status, 200);
+  assert.match(html, /<h1>2026年度 FE公開問題 科目B<\/h1>/);
+  assert.match(html, /FE公開問題 科目B/);
+  assert.match(html, /\/screenshots\/fe-public-2026r08-kamoku-b\/q06\.png/);
+  assert.match(html, />コ</);
+
+  const imageResponse = await fetch(
+    `${baseUrl}/screenshots/fe-public-2026r08-kamoku-b/q06.png`,
+  );
+
+  assert.equal(imageResponse.status, 200);
+  assert.equal(imageResponse.headers.get("content-type"), "image/png");
+
+  const pdfResponse = await fetch(
+    `${baseUrl}/pdf/FE%E5%85%AC%E9%96%8B%E5%95%8F%E9%A1%8C/2026/2026r08_fe_kamoku_b_qs.pdf`,
+  );
+
+  assert.equal(pdfResponse.status, 200);
+  assert.equal(pdfResponse.headers.get("content-type"), "application/pdf");
+});

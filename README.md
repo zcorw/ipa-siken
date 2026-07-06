@@ -118,3 +118,27 @@ git lfs ls-files
 
 - [中文部署说明](docs/deployment.zh-CN.md)
 - [English Deployment Guide](docs/deployment.en.md)
+
+## FE public question screenshots
+
+Place the raw FE public PDFs under `FE公開問題/<year>/`, then extract the
+per-question screenshots into the same SQLite data set used by the exam page:
+
+```powershell
+python tools\extract_fe_public_question_screenshots.py
+```
+
+This script requires `pdfplumber` and `Pillow` in the Python environment. In
+Codex local runtime, use the bundled Python if the system Python does not have
+those packages.
+
+The generated data is stored under:
+
+```text
+experiments/question_screenshots/question_screenshots.sqlite
+experiments/question_screenshots/fe-public-*/
+experiments/pdf_archive/FE公開問題/
+```
+
+The dynamic exam page can load these exams through the normal exam selector.
+Generated PDF, PNG, and SQLite files are tracked through Git LFS.

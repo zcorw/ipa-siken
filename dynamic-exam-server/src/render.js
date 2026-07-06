@@ -14,7 +14,7 @@ function renderExamPage({ exams, exam }) {
     exam,
     exams,
     json: safeJson,
-    pageTitle: `${exam.examMonthDisplay} IPA 修了試験`,
+    pageTitle: `${exam.title || exam.examMonthDisplay} IPA 試験`,
   });
 }
 
