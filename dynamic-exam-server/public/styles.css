@@ -316,6 +316,11 @@ h1 {
   font-size: 18px;
 }
 
+.clear-answers-button {
+  width: 100%;
+  margin-top: 14px;
+}
+
 .question-pager {
   display: grid;
   grid-template-columns: minmax(140px, 1fr) minmax(140px, 1fr);
@@ -392,7 +397,6 @@ body.show-answers .answer-badge { display: inline-block; }
 
 .question-screenshot {
   margin: 0 0 18px;
-  padding: 12px;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: #fff;

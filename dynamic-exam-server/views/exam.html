@@ -71,6 +71,7 @@
             <strong id="answeredCount">0 / <%= exam.questions.length %></strong>
           </div>
           <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+          <button class="button ghost clear-answers-button" id="clearAnswers" type="button" data-clear-answers>選択をクリア</button>
         </section>
       </aside>
 
@@ -180,6 +181,7 @@
         const navItems = Array.from(document.querySelectorAll("[data-nav-question]"));
         const prevQuestion = document.getElementById("prevQuestion");
         const nextQuestion = document.getElementById("nextQuestion");
+        const clearAnswers = document.getElementById("clearAnswers");
         const openQuestionDrawer = document.getElementById("openQuestionDrawer");
         const closeQuestionDrawer = document.getElementById("closeQuestionDrawer");
         const questionDrawer = document.getElementById("questionDrawer");
@@ -255,6 +257,15 @@
           feedback.classList.toggle("is-incorrect", !isCorrect);
         }
 
+        function clearAnswerFeedback(questionNumber) {
+          const feedback = feedbackItems.get(String(questionNumber));
+          if (!feedback) return;
+
+          feedback.hidden = true;
+          feedback.textContent = "";
+          feedback.classList.remove("is-correct", "is-incorrect");
+        }
+
         document.querySelectorAll('input[type="radio"]').forEach((input) => {
           const questionNumber = input.name.replace("q", "");
           const savedValue = window.localStorage.getItem(storageKey(questionNumber));
@@ -290,6 +301,17 @@
 
         nextQuestion.addEventListener("click", () => {
           showQuestion(currentIndex + 1);
+        });
+
+        clearAnswers.addEventListener("click", () => {
+          questions.forEach((question) => {
+            window.localStorage.removeItem(storageKey(question.number));
+            document.querySelectorAll('input[name="q' + question.number + '"]').forEach((input) => {
+              input.checked = false;
+            });
+            clearAnswerFeedback(question.number);
+          });
+          updateProgress();
         });
 
         openQuestionDrawer.addEventListener("click", () => setDrawer(true));
