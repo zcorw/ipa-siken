@@ -1,0 +1,17 @@
+{
+  "name": "dynamic-exam-server",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dynamic IPA exam page server backed by the screenshot SQLite database.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "sql.js": "^1.14.1"
+  }
+}

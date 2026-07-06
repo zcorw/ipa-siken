@@ -1,0 +1,45 @@
+# Local automation and editor state
+.agents/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Dependencies and package manager caches
+node_modules/
+dynamic-exam-server/node_modules/
+.npm/
+
+# Runtime state and logs
+*.log
+*.pid
+*.port
+*.url
+dynamic-exam-server/.server.*
+dynamic-exam-server/server.*.log
+
+# Environment files
+.env
+.env.*
+*.local
+
+# Test/build outputs
+coverage/
+dist/
+build/
+.nyc_output/
+
+# Temporary experiment outputs
+tmp/
+experiment_tmp/
+
+# Raw source PDFs are local input material; keep curated PDF data in experiments.
+IPA_修了試験_過去問題・解答/
+*.pdf
+!experiments/pdf_archive/
+!experiments/pdf_archive/**/*.pdf
+
+# Python caches used by extraction scripts
+__pycache__/
+*.py[cod]
+.pytest_cache/

@@ -1,0 +1,34 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const css = fs.readFileSync(path.join(__dirname, "..", "public", "styles.css"), "utf8");
+
+function assertRounded(selectorPattern) {
+  const pattern = new RegExp(`${selectorPattern}\\s*\\{[^}]*border-radius\\s*:`, "s");
+  assert.match(css, pattern);
+}
+
+test("rounds button components and visible block components", () => {
+  [
+    "\\.button",
+    "\\.brand-mark",
+    "\\.top-links a,\\s*\\.exam-picker",
+    "\\.exam-date",
+    "\\.panel,\\s*\\.question-card,\\s*\\.notice",
+    "\\.source-link",
+    "\\.progress-track",
+    "\\.question-list-launcher",
+    "\\.nav-dot",
+    "\\.answer-toggle",
+    "\\.answer-feedback",
+    "\\.question-pager",
+    "\\.question-screenshot",
+    "\\.question-screenshot img",
+    "\\.option",
+    "\\.option-label",
+    "\\.question-drawer",
+    "\\.drawer-close",
+  ].forEach(assertRounded);
+});

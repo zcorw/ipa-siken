@@ -1,0 +1,10 @@
+.git
+.agents
+IPA_修了試験_過去問題・解答
+tmp
+experiment_tmp
+tools
+dynamic-exam-server/node_modules
+dynamic-exam-server/.server.*
+dynamic-exam-server/server.*.log
+dynamic-exam-server/npm-debug.log*

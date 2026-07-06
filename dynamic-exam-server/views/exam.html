@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><%= pageTitle %></title>
+    <link rel="stylesheet" href="/assets/styles.css">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand-row">
+        <a class="brand" href="https://www.ipa.go.jp/" target="_blank" rel="noreferrer" aria-label="IPA">
+          <span class="brand-mark">IPA</span>
+          <span class="brand-text">独立行政法人 情報処理推進機構</span>
+        </a>
+        <nav class="top-links" aria-label="関連リンク">
+          <label class="exam-picker">
+            <span>試験切替</span>
+            <select id="examSwitch" name="exam">
+              <% exams.forEach(function(item) { %>
+                <option value="<%= item.examKey %>" <%- item.examKey === exam.examKey ? "selected" : "" %>>
+                  <%= item.label || item.title || item.examMonthDisplay || item.examKey %>
+                </option>
+              <% }) %>
+            </select>
+          </label>
+          <a href="https://www.ipa.go.jp/shiken/" target="_blank" rel="noreferrer">試験情報</a>
+          <a href="https://www.ipa.go.jp/shiken/about/menjo-fe.html" target="_blank" rel="noreferrer">科目A免除</a>
+        </nav>
+      </div>
+      <div class="exam-title-band">
+        <div>
+          <p class="eyebrow">基本情報技術者試験（FE）科目A試験免除制度</p>
+          <h1>修了試験 過去問題</h1>
+        </div>
+        <div class="exam-date"><%= exam.examDate || exam.examMonthDisplay %></div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar" aria-label="問題ナビゲーション">
+        <section class="panel">
+          <h2>試験情報</h2>
+          <dl class="meta-list">
+            <div><dt>年度</dt><dd><%= exam.fiscalYearDisplay %></dd></div>
+            <div><dt>実施月</dt><dd><%= exam.examMonthDisplay %></dd></div>
+            <div><dt>問題数</dt><dd><%= exam.questions.length %> 問</dd></div>
+            <% if (exam.passingCriteriaText) { %>
+              <div><dt>合格基準</dt><dd><%= exam.passingCriteriaText %></dd></div>
+            <% } %>
+          </dl>
+          <% if (exam.documents.length) { %>
+            <div class="source-links">
+              <% exam.documents.forEach(function(document) { %>
+                <a class="source-link" href="<%= document.href %>" target="_blank" rel="noreferrer">
+                  <%= document.kind === "answer" ? "解答PDF" : "問題PDF" %>
+                  <span><%= document.label %></span>
+                </a>
+              <% }) %>
+            </div>
+          <% } %>
+        </section>
+
+        <section class="question-list-launcher" aria-label="問題一覧">
+          <button class="button question-list-button" id="openQuestionDrawer" type="button" aria-controls="questionDrawer">問題一覧</button>
+        </section>
+
+        <section class="panel">
+          <div class="progress-head">
+            <h2>進捗</h2>
+            <strong id="answeredCount">0 / <%= exam.questions.length %></strong>
+          </div>
+          <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+        </section>
+      </aside>
+
+      <section class="content">
+        <% exam.questions.forEach(function(question, index) { %>
+          <article
+            class="<%- index === 0 ? "question-card is-active" : "question-card" %>"
+            id="q<%= question.number %>"
+            data-question-card
+            data-question="<%= question.number %>"
+            <%- index === 0 ? "" : "hidden" %>
+          >
+            <header class="question-head">
+              <div>
+                <p class="question-kicker">問<%= question.number %></p>
+                <h2>問題 <%= question.number %></h2>
+              </div>
+              <div class="question-meta">
+                <button class="button answer-toggle" type="button" data-toggle-answers aria-pressed="false">答案を表示</button>
+                <span class="answer-badge" data-answer-for="<%= question.number %>">正答 <%= question.correctChoice %></span>
+                <% if (question.sourcePdfPage) { %>
+                  <span>出典ページ <%= question.sourcePdfPage %></span>
+                <% } %>
+                <span>抽出 PDF截图</span>
+              </div>
+            </header>
+
+            <figure class="question-screenshot">
+              <img
+                src="<%= question.imageUrl %>"
+                alt="問<%= question.number %>の問題截图"
+                width="<%= question.pixelWidth %>"
+                height="<%= question.pixelHeight %>"
+                loading="lazy">
+            </figure>
+
+            <div class="options label-only-options" role="group" aria-label="問<%= question.number %>">
+              <% question.choices.forEach(function(choice) { %>
+                <label
+                  class="option label-only"
+                  data-option-label="<%= choice %>"
+                  data-correct-option="<%= choice === question.correctChoice ? "true" : "false" %>">
+                  <input type="radio" name="q<%= question.number %>" value="<%= choice %>">
+                  <span class="option-label"><%= choice %></span>
+                </label>
+              <% }) %>
+            </div>
+
+            <p
+              class="answer-feedback"
+              data-answer-feedback="<%= question.number %>"
+              role="status"
+              aria-live="polite"
+              aria-atomic="true"
+              hidden
+            ></p>
+          </article>
+        <% }) %>
+
+        <nav class="question-pager" aria-label="問題移動">
+          <button class="button ghost" id="prevQuestion" type="button">前の問題</button>
+          <button class="button" id="nextQuestion" type="button">次の問題</button>
+        </nav>
+      </section>
+    </main>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <aside class="question-drawer" id="questionDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">問題一覧</h2>
+        <button class="drawer-close" id="closeQuestionDrawer" type="button" aria-label="問題一覧を閉じる">×</button>
+      </div>
+      <div class="question-nav">
+        <% exam.questions.forEach(function(question, index) { %>
+          <a
+            class="<%- index === 0 ? "nav-dot pending current" : "nav-dot pending" %>"
+            href="#q<%= question.number %>"
+            data-nav-question="<%= question.number %>"
+            aria-label="問<%= question.number %>へ移動"
+          ><%= question.number %></a>
+        <% }) %>
+      </div>
+    </aside>
+
+    <script>
+      (function () {
+        const examKey = <%- json(exam.examKey) %>;
+        const questions = <%- json(exam.questions.map(function(question) {
+          return {
+            number: question.number,
+            correctChoice: question.correctChoice,
+          };
+        })) %>;
+        const storagePrefix = <%- json(answerStorageKey) %>;
+        const total = questions.length;
+        const answeredCount = document.getElementById("answeredCount");
+        const progressBar = document.getElementById("progressBar");
+        const toggleAnswerButtons = Array.from(document.querySelectorAll("[data-toggle-answers]"));
+        const feedbackItems = new Map(
+          Array.from(document.querySelectorAll("[data-answer-feedback]")).map((feedback) => [
+            feedback.dataset.answerFeedback,
+            feedback,
+          ]),
+        );
+        const examSwitch = document.getElementById("examSwitch");
+        const cards = Array.from(document.querySelectorAll("[data-question-card]"));
+        const navItems = Array.from(document.querySelectorAll("[data-nav-question]"));
+        const prevQuestion = document.getElementById("prevQuestion");
+        const nextQuestion = document.getElementById("nextQuestion");
+        const openQuestionDrawer = document.getElementById("openQuestionDrawer");
+        const closeQuestionDrawer = document.getElementById("closeQuestionDrawer");
+        const questionDrawer = document.getElementById("questionDrawer");
+        const drawerBackdrop = document.getElementById("drawerBackdrop");
+        const numberToIndex = new Map(questions.map((question, index) => [String(question.number), index]));
+        const initialHashNumber = window.location.hash.replace("#q", "");
+        let currentIndex = numberToIndex.has(initialHashNumber) ? numberToIndex.get(initialHashNumber) : 0;
+
+        function storageKey(number) {
+          return storagePrefix + "-q" + number;
+        }
+
+        function currentQuestion() {
+          return questions[currentIndex];
+        }
+
+        function setDrawer(open) {
+          questionDrawer.classList.toggle("is-open", open);
+          questionDrawer.setAttribute("aria-hidden", String(!open));
+          drawerBackdrop.hidden = !open;
+          document.body.classList.toggle("drawer-open", open);
+        }
+
+        function showQuestion(index, options = {}) {
+          if (index < 0 || index >= questions.length) return;
+          currentIndex = index;
+          const activeQuestion = currentQuestion();
+
+          cards.forEach((card) => {
+            const active = card.dataset.question === String(activeQuestion.number);
+            card.hidden = !active;
+            card.classList.toggle("is-active", active);
+          });
+
+          navItems.forEach((nav) => {
+            nav.classList.toggle("current", nav.dataset.navQuestion === String(activeQuestion.number));
+          });
+
+          prevQuestion.disabled = currentIndex === 0;
+          nextQuestion.disabled = currentIndex === questions.length - 1;
+
+          if (options.updateHash !== false) {
+            window.history.replaceState(null, "", "#q" + activeQuestion.number);
+          }
+        }
+
+        function updateProgress() {
+          let answered = 0;
+          questions.forEach((question) => {
+            const checked = document.querySelector('input[name="q' + question.number + '"]:checked');
+            const nav = document.querySelector('[data-nav-question="' + question.number + '"]');
+            if (checked) {
+              answered += 1;
+              if (nav) nav.classList.add("answered");
+            } else if (nav) {
+              nav.classList.remove("answered");
+            }
+          });
+          answeredCount.textContent = answered + " / " + total;
+          progressBar.style.width = total ? Math.round((answered / total) * 100) + "%" : "0";
+        }
+
+        function updateAnswerFeedback(questionNumber, selectedChoice) {
+          const question = questions.find((item) => String(item.number) === String(questionNumber));
+          const feedback = feedbackItems.get(String(questionNumber));
+
+          if (!question || !feedback || !selectedChoice) return;
+
+          const isCorrect = selectedChoice === question.correctChoice;
+          feedback.hidden = false;
+          feedback.textContent = isCorrect ? "正解です。" : "不正解です。";
+          feedback.classList.toggle("is-correct", isCorrect);
+          feedback.classList.toggle("is-incorrect", !isCorrect);
+        }
+
+        document.querySelectorAll('input[type="radio"]').forEach((input) => {
+          const questionNumber = input.name.replace("q", "");
+          const savedValue = window.localStorage.getItem(storageKey(questionNumber));
+          if (savedValue === input.value) {
+            input.checked = true;
+            updateAnswerFeedback(questionNumber, input.value);
+          }
+          input.addEventListener("change", () => {
+            window.localStorage.setItem(storageKey(questionNumber), input.value);
+            updateAnswerFeedback(questionNumber, input.value);
+            updateProgress();
+          });
+        });
+
+        function updateAnswerButtons(enabled) {
+          toggleAnswerButtons.forEach((button) => {
+            button.setAttribute("aria-pressed", String(enabled));
+            button.textContent = enabled ? "答案を隠す" : "答案を表示";
+          });
+        }
+
+        toggleAnswerButtons.forEach((button) => {
+          button.addEventListener("click", () => {
+            const enabled = !document.body.classList.contains("show-answers");
+            document.body.classList.toggle("show-answers", enabled);
+            updateAnswerButtons(enabled);
+          });
+        });
+
+        prevQuestion.addEventListener("click", () => {
+          showQuestion(currentIndex - 1);
+        });
+
+        nextQuestion.addEventListener("click", () => {
+          showQuestion(currentIndex + 1);
+        });
+
+        openQuestionDrawer.addEventListener("click", () => setDrawer(true));
+        closeQuestionDrawer.addEventListener("click", () => setDrawer(false));
+        drawerBackdrop.addEventListener("click", () => setDrawer(false));
+        window.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") setDrawer(false);
+        });
+
+        navItems.forEach((nav) => {
+          nav.addEventListener("click", (event) => {
+            event.preventDefault();
+            const index = numberToIndex.get(nav.dataset.navQuestion);
+            if (index !== undefined) {
+              showQuestion(index);
+              setDrawer(false);
+            }
+          });
+        });
+
+        examSwitch.addEventListener("change", () => {
+          if (examSwitch.value !== examKey) {
+            window.location.href = "/exam/" + encodeURIComponent(examSwitch.value);
+          }
+        });
+
+        showQuestion(currentIndex, { updateHash: Boolean(initialHashNumber) });
+        updateProgress();
+      })();
+    </script>
+  </body>
+</html>
