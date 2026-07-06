@@ -51,6 +51,8 @@ test("renders with the static exam page layout markers", () => {
   assert.match(html, /id="progressBar"/);
   assert.match(html, /id="openQuestionDrawer"/);
   assert.match(html, /id="questionDrawer"/);
+  assert.match(html, /id="clearAnswers"/);
+  assert.match(html, /data-clear-answers/);
   assert.match(html, /id="prevQuestion"/);
   assert.match(html, /id="nextQuestion"/);
   assert.match(html, /class="question-list-launcher"/);
@@ -62,6 +64,9 @@ test("renders with the static exam page layout markers", () => {
   assert.match(html, /正解です。/);
   assert.match(html, /不正解です。/);
   assert.match(html, /updateAnswerFeedback/);
+  assert.match(html, /window\.localStorage\.removeItem\(storageKey\(question\.number\)\)/);
+  assert.match(html, /feedback\.hidden = true/);
+  assert.match(html, /feedback\.classList\.remove\("is-correct", "is-incorrect"\)/);
   assert.match(html, /class="nav-dot pending"/);
   assert.match(html, /class="question-screenshot"/);
   assert.match(html, /class="option label-only"/);
@@ -78,7 +83,6 @@ test("renders with the static exam page layout markers", () => {
   assert.doesNotMatch(html, /class="summary-strip"/);
   assert.doesNotMatch(html, /class="question-toolbar"/);
   assert.doesNotMatch(html, /class="question-position"/);
-  assert.doesNotMatch(html, /id="clearAnswers"/);
   assert.doesNotMatch(html, /OCR/i);
 
   const progressIndex = html.indexOf('id="progressBar"');

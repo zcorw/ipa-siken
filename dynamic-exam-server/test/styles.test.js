@@ -32,3 +32,7 @@ test("rounds button components and visible block components", () => {
     "\\.drawer-close",
   ].forEach(assertRounded);
 });
+
+test("does not pad the question screenshot figure", () => {
+  assert.doesNotMatch(css, /\.question-screenshot\s*\{[^}]*padding\s*:/s);
+});
