@@ -39,6 +39,42 @@ function redirect(response, location) {
   response.end();
 }
 
+function renderResumeEntryPage(latestExamKey) {
+  const latestExamPath = `/exam/${encodeURIComponent(latestExamKey)}`;
+  const latestExamJson = JSON.stringify(latestExamKey);
+
+  return `<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>IPA 試験</title>
+  </head>
+  <body id="resumeEntry">
+    <p>前回の続きへ移動しています。</p>
+    <p><a href="${latestExamPath}">最新の試験を開く</a></p>
+    <script>
+      (function () {
+        const lastExamStorageKey = "ipa-exam:last-exam";
+        const fallbackExamKey = ${latestExamJson};
+
+        function examQuestionStorageKey(examKeyValue) {
+          return "ipa-exam:" + examKeyValue + ":current-question";
+        }
+
+        const savedExamKey = window.localStorage.getItem(lastExamStorageKey) || fallbackExamKey;
+        const savedQuestion = savedExamKey ? window.localStorage.getItem(examQuestionStorageKey(savedExamKey)) : "";
+        const hash = savedQuestion ? "#q" + savedQuestion : "";
+
+        if (savedExamKey) {
+          window.location.replace("/exam/" + encodeURIComponent(savedExamKey) + hash);
+        }
+      })();
+    </script>
+  </body>
+</html>`;
+}
+
 async function serveFile(response, filePath, options = {}) {
   let stat;
 
@@ -88,7 +124,11 @@ function createRequestHandler(store) {
           return;
         }
 
-        redirect(response, `/exam/${encodeURIComponent(latestExamKey)}`);
+        response.writeHead(200, {
+          "Cache-Control": "no-store",
+          "Content-Type": CONTENT_TYPES[".html"],
+        });
+        response.end(renderResumeEntryPage(latestExamKey));
         return;
       }
 

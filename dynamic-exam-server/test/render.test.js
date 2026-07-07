@@ -55,6 +55,8 @@ test("renders with the static exam page layout markers", () => {
   assert.match(html, /data-clear-answers/);
   assert.match(html, /id="prevQuestion"/);
   assert.match(html, /id="nextQuestion"/);
+  assert.match(html, /id="resumeLastPosition"/);
+  assert.match(html, /data-resume-last/);
   assert.match(html, /class="question-list-launcher"/);
   assert.match(html, /class="question-pager"/);
   assert.match(html, /data-toggle-answers/);
@@ -65,6 +67,17 @@ test("renders with the static exam page layout markers", () => {
   assert.match(html, /不正解です。/);
   assert.match(html, /updateAnswerFeedback/);
   assert.match(html, /window\.localStorage\.removeItem\(storageKey\(question\.number\)\)/);
+  assert.match(html, /const lastExamStorageKey = "ipa-exam:last-exam"/);
+  assert.match(html, /function examQuestionStorageKey\(examKeyValue\)/);
+  assert.match(html, /storagePrefix \+ ":current-question"/);
+  assert.match(html, /const initialStoredQuestionNumber = window\.localStorage\.getItem\(currentQuestionStorageKey\(\)\)/);
+  assert.match(html, /function nextQuestionNumber\(questionNumber\)/);
+  assert.match(html, /function rememberAnswerProgress\(questionNumber\)/);
+  assert.match(html, /window\.localStorage\.setItem\(lastExamStorageKey, examKey\)/);
+  assert.match(html, /window\.localStorage\.setItem\(currentQuestionStorageKey\(\), String\(nextQuestionNumber\(questionNumber\)\)\)/);
+  assert.match(html, /window\.localStorage\.removeItem\(currentQuestionStorageKey\(\)\)/);
+  assert.match(html, /window\.location\.href = "\/exam\/" \+ encodeURIComponent\(savedExamKey\) \+ hash/);
+  assert.doesNotMatch(html, /rememberPosition\(activeQuestion\.number\)/);
   assert.match(html, /feedback\.hidden = true/);
   assert.match(html, /feedback\.classList\.remove\("is-correct", "is-incorrect"\)/);
   assert.match(html, /class="nav-dot pending"/);

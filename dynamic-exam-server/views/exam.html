@@ -24,6 +24,7 @@
               <% }) %>
             </select>
           </label>
+          <button class="button ghost resume-button" id="resumeLastPosition" type="button" data-resume-last>前回の続き</button>
           <a href="https://www.ipa.go.jp/shiken/" target="_blank" rel="noreferrer">試験情報</a>
           <a href="https://www.ipa.go.jp/shiken/about/menjo-fe.html" target="_blank" rel="noreferrer">科目A免除</a>
         </nav>
@@ -166,6 +167,7 @@
           };
         })) %>;
         const storagePrefix = <%- json(answerStorageKey) %>;
+        const lastExamStorageKey = "ipa-exam:last-exam";
         const total = questions.length;
         const answeredCount = document.getElementById("answeredCount");
         const progressBar = document.getElementById("progressBar");
@@ -181,6 +183,7 @@
         const navItems = Array.from(document.querySelectorAll("[data-nav-question]"));
         const prevQuestion = document.getElementById("prevQuestion");
         const nextQuestion = document.getElementById("nextQuestion");
+        const resumeLastPosition = document.getElementById("resumeLastPosition");
         const clearAnswers = document.getElementById("clearAnswers");
         const openQuestionDrawer = document.getElementById("openQuestionDrawer");
         const closeQuestionDrawer = document.getElementById("closeQuestionDrawer");
@@ -188,14 +191,40 @@
         const drawerBackdrop = document.getElementById("drawerBackdrop");
         const numberToIndex = new Map(questions.map((question, index) => [String(question.number), index]));
         const initialHashNumber = window.location.hash.replace("#q", "");
-        let currentIndex = numberToIndex.has(initialHashNumber) ? numberToIndex.get(initialHashNumber) : 0;
+        const initialStoredQuestionNumber = window.localStorage.getItem(currentQuestionStorageKey());
+        let currentIndex = numberToIndex.has(initialHashNumber)
+          ? numberToIndex.get(initialHashNumber)
+          : numberToIndex.has(initialStoredQuestionNumber)
+            ? numberToIndex.get(initialStoredQuestionNumber)
+            : 0;
 
         function storageKey(number) {
           return storagePrefix + "-q" + number;
         }
 
+        function examQuestionStorageKey(examKeyValue) {
+          return "ipa-exam:" + examKeyValue + ":current-question";
+        }
+
+        function currentQuestionStorageKey() {
+          return storagePrefix + ":current-question";
+        }
+
         function currentQuestion() {
           return questions[currentIndex];
+        }
+
+        function nextQuestionNumber(questionNumber) {
+          const index = numberToIndex.get(String(questionNumber));
+          if (index === undefined) return questionNumber;
+
+          const nextQuestion = questions[Math.min(index + 1, questions.length - 1)];
+          return nextQuestion ? nextQuestion.number : questionNumber;
+        }
+
+        function rememberAnswerProgress(questionNumber) {
+          window.localStorage.setItem(lastExamStorageKey, examKey);
+          window.localStorage.setItem(currentQuestionStorageKey(), String(nextQuestionNumber(questionNumber)));
         }
 
         function setDrawer(open) {
@@ -275,6 +304,7 @@
           }
           input.addEventListener("change", () => {
             window.localStorage.setItem(storageKey(questionNumber), input.value);
+            rememberAnswerProgress(questionNumber);
             updateAnswerFeedback(questionNumber, input.value);
             updateProgress();
           });
@@ -303,6 +333,21 @@
           showQuestion(currentIndex + 1);
         });
 
+        resumeLastPosition.addEventListener("click", () => {
+          const savedExamKey = window.localStorage.getItem(lastExamStorageKey);
+          if (!savedExamKey) return;
+
+          const savedQuestion = window.localStorage.getItem(examQuestionStorageKey(savedExamKey));
+          const hash = savedQuestion ? "#q" + savedQuestion : "";
+
+          if (savedExamKey === examKey && savedQuestion && numberToIndex.has(savedQuestion)) {
+            showQuestion(numberToIndex.get(savedQuestion));
+            return;
+          }
+
+          window.location.href = "/exam/" + encodeURIComponent(savedExamKey) + hash;
+        });
+
         clearAnswers.addEventListener("click", () => {
           questions.forEach((question) => {
             window.localStorage.removeItem(storageKey(question.number));
@@ -311,6 +356,7 @@
             });
             clearAnswerFeedback(question.number);
           });
+          window.localStorage.removeItem(currentQuestionStorageKey());
           updateProgress();
         });
 
@@ -338,7 +384,7 @@
           }
         });
 
-        showQuestion(currentIndex, { updateHash: Boolean(initialHashNumber) });
+        showQuestion(currentIndex, { updateHash: Boolean(initialHashNumber || numberToIndex.has(initialStoredQuestionNumber)) });
         updateProgress();
       })();
     </script>

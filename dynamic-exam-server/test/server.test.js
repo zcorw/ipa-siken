@@ -12,12 +12,18 @@ test("serves the latest exam page and screenshot assets", async (t) => {
   const { port } = server.address();
   const baseUrl = `http://127.0.0.1:${port}`;
   const rootResponse = await fetch(`${baseUrl}/`, { redirect: "manual" });
-  const location = rootResponse.headers.get("location");
+  const rootHtml = await rootResponse.text();
 
-  assert.equal(rootResponse.status, 302);
-  assert.match(location, /^\/exam\//);
+  assert.equal(rootResponse.status, 200);
+  assert.match(rootHtml, /id="resumeEntry"/);
+  assert.match(rootHtml, /ipa-exam:last-exam/);
+  assert.match(rootHtml, /function examQuestionStorageKey\(examKeyValue\)/);
+  assert.match(rootHtml, /window\.location\.replace\("\/exam\/" \+ encodeURIComponent\(savedExamKey\) \+ hash\)/);
 
-  const pageResponse = await fetch(`${baseUrl}${location}`);
+  const latestMatch = rootHtml.match(/href="([^"]+)"/);
+  assert.ok(latestMatch);
+
+  const pageResponse = await fetch(`${baseUrl}${latestMatch[1]}`);
   const html = await pageResponse.text();
 
   assert.equal(pageResponse.status, 200);
