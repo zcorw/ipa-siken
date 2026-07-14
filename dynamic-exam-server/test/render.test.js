@@ -49,6 +49,7 @@ test("renders with the static exam page layout markers", () => {
   assert.match(html, /class="exam-title-band"/);
   assert.match(html, /class="panel"/);
   assert.match(html, /id="progressBar"/);
+  assert.match(html, /id="wrongCount"/);
   assert.match(html, /id="openQuestionDrawer"/);
   assert.match(html, /id="questionDrawer"/);
   assert.match(html, /id="clearAnswers"/);
@@ -80,6 +81,11 @@ test("renders with the static exam page layout markers", () => {
   assert.doesNotMatch(html, /rememberPosition\(activeQuestion\.number\)/);
   assert.match(html, /feedback\.hidden = true/);
   assert.match(html, /feedback\.classList\.remove\("is-correct", "is-incorrect"\)/);
+  assert.match(html, /let wrong = 0/);
+  assert.match(html, /const isIncorrect = checked\.value !== question\.correctChoice/);
+  assert.match(html, /wrong \+= 1/);
+  assert.match(html, /nav\.classList\.toggle\("incorrect", isIncorrect\)/);
+  assert.match(html, /wrongCount\.textContent = wrong \+ " 問"/);
   assert.match(html, /class="nav-dot pending"/);
   assert.match(html, /class="question-screenshot"/);
   assert.match(html, /class="option label-only"/);

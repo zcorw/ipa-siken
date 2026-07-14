@@ -72,6 +72,10 @@
             <strong id="answeredCount">0 / <%= exam.questions.length %></strong>
           </div>
           <div class="progress-track" aria-hidden="true"><span id="progressBar"></span></div>
+          <div class="progress-stats">
+            <span>不正解</span>
+            <strong id="wrongCount">0 問</strong>
+          </div>
           <button class="button ghost clear-answers-button" id="clearAnswers" type="button" data-clear-answers>選択をクリア</button>
         </section>
       </aside>
@@ -170,6 +174,7 @@
         const lastExamStorageKey = "ipa-exam:last-exam";
         const total = questions.length;
         const answeredCount = document.getElementById("answeredCount");
+        const wrongCount = document.getElementById("wrongCount");
         const progressBar = document.getElementById("progressBar");
         const toggleAnswerButtons = Array.from(document.querySelectorAll("[data-toggle-answers]"));
         const feedbackItems = new Map(
@@ -259,17 +264,24 @@
 
         function updateProgress() {
           let answered = 0;
+          let wrong = 0;
           questions.forEach((question) => {
             const checked = document.querySelector('input[name="q' + question.number + '"]:checked');
             const nav = document.querySelector('[data-nav-question="' + question.number + '"]');
             if (checked) {
               answered += 1;
-              if (nav) nav.classList.add("answered");
+              const isIncorrect = checked.value !== question.correctChoice;
+              if (isIncorrect) wrong += 1;
+              if (nav) {
+                nav.classList.add("answered");
+                nav.classList.toggle("incorrect", isIncorrect);
+              }
             } else if (nav) {
-              nav.classList.remove("answered");
+              nav.classList.remove("answered", "incorrect");
             }
           });
           answeredCount.textContent = answered + " / " + total;
+          wrongCount.textContent = wrong + " 問";
           progressBar.style.width = total ? Math.round((answered / total) * 100) + "%" : "0";
         }
 
